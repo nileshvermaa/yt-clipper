@@ -100,8 +100,9 @@ Known bad sources for cropping: channels with huge burned-in captions (Hazard), 
   `python -m clipper library`, 4K, no creator overlays). Use their ids in `broll` whenever the section is general
   (intro, story, characters, outro). Use creators' footage only when the section needs that specific material.
   A section whose footage is all unusable falls back to official footage automatically.
-- Automatic: branded intro (4.5 s, channel name) and outro (10 s, room for end-screen cards) from `assets/brand/intro.mp4` and
-  `outro.mp4` (Gemini/Veo clips, not committed; trimmed and cached as `*.ready.mp4`). Delete the `.ready.mp4` to rebuild.
+- Automatic: branded intro (4.5 s, banner art zooming in) and outro (6 s, logo + SUBSCRIBE, room for end-screen cards)
+  from `assets/brand/intro_fufu.mp4` and `outro_fufu.mp4` (not committed; cached as `*.ready.mp4`). Delete the
+  `.ready.mp4` to rebuild.
 - Automatic: burned-in captions (5 words at a time, timed to the voice); quiet music bed if `assets/music/` has
   tracks; light sharpening when footage is below 1440p; 5 s cuts; text cards, black frames and webcam faces are skipped; voice `am_michael` at speed 1.05,
   synthesized per sentence; title card, sliding yellow headings with a red bar, channel tag top-right, footage
@@ -154,6 +155,9 @@ The scheduled tasks read `docs/tasks/*.md` at run time, so the repo is the singl
 - Reddit trends: blocked (403) for scripts; Rockstar Newswire is JS-only, so Rockstar's YouTube channel is used.
 - Music: 12 tracks from the YouTube Audio Library channel in `assets/music/` (not committed). Scott Buckley tracks
   (track07, track08) may need credit in the description. Bandcamp "onemansymphony" had no usable licensed music.
-- Brand: intro/outro made with Gemini (Veo), stored in `assets/brand/`; Shorts get no intro/outro (75 s limit).
+- Brand (Dec 2026): logo and banner generated with ChatGPT (free plan, images only; no video on free), originals in
+  `assets/brand/chatgpt/` (`logo_800.png` = profile picture, `banner_final.png` = banner shrunk into the 1235x338
+  mobile safe area over a blurred copy). The intro/outro are those images animated with ffmpeg (zoom-in, white
+  flash) over the old Gemini clips' audio. Shorts get no intro/outro (75 s limit).
 - Analytics so far: clips under 35 s get ~85% watched and the most views; T5G and DarkViperAU sources do best,
   Hazard and DubStepZz worst; "Concept" titles flop.
