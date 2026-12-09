@@ -16,6 +16,16 @@ what it can; this file holds the judgment calls. The scheduled tasks in `docs/ta
   This needs the full `youtube` scope: run `python -m clipper auth` once; without it uploads still work and the
   playlist step is skipped. Use the game's common short name so playlists do not split ("GTA 6", not "GTA VI").
 - Mix per day: at least 2 different games across the 5 Shorts; the narrated video is the week's biggest story.
+- After renaming the channel, delete `workspace/channel.json` (cached channel name for the top-right tag), or
+  videos keep the old name.
+- Esports events (e.g. PGL Major, Dec 2026): best Shorts are clutch/highlight compilations with caster audio
+  (one play = one clip; the on-screen label names the player). Reject sources uploaded as vertical 9:16 (their
+  own banner and captions collide with ours) and music-only highlight videos for Shorts (no transcript); the
+  latter are still good long-form B-roll. Check the player's team before writing a description.
+- `explain` falls back to Rockstar's GTA trailers when a section has no usable footage: for other games make sure
+  every range is clean gameplay (grid check), or the fallback puts GTA footage in the video.
+- A manual run on a day the 11:00 run is still working: stop that session AND kill its background retry loop
+  (bash + `clipper explain` processes), or it keeps restarting and holding the lock.
 
 ## 1. Daily output and load
 
