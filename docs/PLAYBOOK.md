@@ -5,7 +5,7 @@ what it can; this file holds the judgment calls. The scheduled tasks in `docs/ta
 
 ## 0. Channel identity (pivot, Dec 2026)
 
-- The channel is now **Fufu Gamer** (handle to be chosen, @FufuGamer is taken; it was ClipGTAGamer / GTA 6 only). Why: GTA 6 hype is
+- The channel is now **Fufu Gamer** (handle **@FufuGamerYT**; it was ClipGTAGamer / GTA 6 only). Why: GTA 6 hype is
   fading after launch and a small channel needs a wider audience. Scope: news and updates across all games: big
   releases, patches, reveals and leaks, showcases (Game Awards, Nintendo Directs, State of Play), hidden details and
   tips for whatever game is trending this week. GTA 6 stays one game among many.

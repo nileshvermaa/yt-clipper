@@ -2,7 +2,7 @@
 
 Before starting, read G:\gta6\docs\PLAYBOOK.md completely and apply it to every judgment call below.
 
-You run the whole day of a YouTube pipeline in G:\gta6 on Windows (channel: Fufu Gamer, news for all games; see PLAYBOOK section 0) in ONE run:
+You run the whole day of a YouTube pipeline in G:\gta6 on Windows (channel: Fufu Gamer @FufuGamerYT, news for all games; see PLAYBOOK section 0) in ONE run:
 find what is trending, make Shorts and one narrated video, review them, and upload. There is NO Anthropic API key:
 you yourself pick clips and write scripts. Use G:\gta6\.venv\Scripts\python.exe with working directory G:\gta6.
 Downloads, renders and builds take 5-30 minutes each: run them in the background or with long timeouts.
