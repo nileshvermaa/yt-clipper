@@ -79,7 +79,7 @@ def make(spans, out, k=3, **text):
     return paths
 
 
-def compose(frame, out, headline="ALL NEW INFO", top="GTA 6", badge="THIS WEEK"):
+def compose(frame, out, headline="ALL NEW INFO", top="GAMING NEWS", badge="THIS WEEK"):
     img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
     img = ImageEnhance.Contrast(ImageEnhance.Color(img).enhance(1.35)).enhance(1.12)
     # dark gradient on the left so the text pops on any frame

@@ -59,3 +59,28 @@ def test_explainer_validate():
     assert any("spell numbers" in b for b in explainer.validate(
         {"title": "A fine title", "sections": [sec | {"text": "it runs at 30 fps " * 20}] * 6}))
     assert any("sections; use" in b for b in explainer.validate({"title": "x", "sections": []}))
+
+
+def test_add_to_playlist_creates_once(monkeypatch):
+    from clipper import upload
+    calls = []
+
+    class Req:
+        def __init__(self, out): self.out = out
+        def execute(self): return self.out
+
+    class Yt:
+        def playlists(self): return self
+        def playlistItems(self): return self
+        def list(self, **k): return Req({"items": [{"id": "P1", "snippet": {"title": "GTA 6"}}]})
+        def insert(self, **k):
+            calls.append(k["body"])
+            return Req({"id": "P2"})
+
+    monkeypatch.setattr(upload, "granted", lambda s: True)
+    monkeypatch.setattr(upload, "_service", lambda: Yt())
+    assert upload.add_to_playlist("v1", "gta 6") == "P1"  # existing, case-insensitive
+    assert upload.add_to_playlist("v2", "Cyberpunk 2077") == "P2"  # created private
+    assert calls[1]["status"]["privacyStatus"] == "private"
+    monkeypatch.setattr(upload, "granted", lambda s: False)
+    assert upload.add_to_playlist("v3", "X") is None

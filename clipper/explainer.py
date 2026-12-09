@@ -48,11 +48,12 @@ def _brand(kind, name):
     if not (BRAND / src).exists():
         return None, 0.0
     out = BRAND / f"{kind}.ready.mp4"
-    if not out.exists() or out.stat().st_mtime < (BRAND / src).stat().st_mtime:
+    txt = BRAND / "name.txt"
+    renamed = kind == "intro" and (not txt.exists() or txt.read_text(encoding="utf-8") != name.upper())
+    if renamed or not out.exists() or out.stat().st_mtime < (BRAND / src).stat().st_mtime:
         vf = (f"delogo=x=1132:y=574:w=56:h=56,scale={W}:{H}:flags=lanczos,fps=30,format=yuv420p,"  # Gemini sparkle
               f"fade=t=out:st={d - 0.5}:d=0.5")
         if kind == "intro":
-            txt = BRAND / "name.txt"
             txt.write_text(name.upper(), encoding="utf-8")
             vf += (f",drawtext=textfile='{_esc(txt)}':fontfile='{IMPACT}':fontsize=150:fontcolor={YELLOW}"
                    f":borderw=6:bordercolor=black:alpha='min(1,(t-2.6)/0.4)':x=(w-tw)/2:y=(h-th)/2:enable='gt(t,2.6)'")
@@ -117,7 +118,7 @@ def _captions(cues, out, words_per=5):
 
 
 def library():
-    """Official Rockstar videos prepared by `clipper library`: clean 4K footage, safe default B-roll."""
+    """Official trailer footage prepared by `clipper library` (currently Rockstar GTA VI): clean 4K footage, safe default B-roll."""
     f = config.WORKSPACE / "library.json"
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
 
@@ -175,7 +176,7 @@ def _esc(path):
     return str(path).replace("\\", "/").replace(":", r"\:")
 
 
-def _section(n, sec, total, work, brand, intro_title):
+def _section(n, sec, total, work, brand, intro_title, game=""):
     wav = work / f"{n:02d}.wav"
     dur, cues = _tts(sec["text"], wav)
     _captions(cues, work / f"{n:02d}.ass")
@@ -188,8 +189,9 @@ def _section(n, sec, total, work, brand, intro_title):
                  encoding="utf-8"))["channel"] for v, _, _ in broll}))}
     if intro_title:
         texts["title"] = intro_title.upper()
+        texts["game"] = game.upper() or brand.upper()
     if n == total:
-        texts["sub"] = "SUBSCRIBE FOR DAILY GTA 6 NEWS"
+        texts["sub"] = "SUBSCRIBE FOR DAILY GAMING NEWS"
     for k, v in texts.items():
         (work / f"{n:02d}.{k}.txt").write_text(v, encoding="utf-8")
     tf = lambda k: f"textfile='{_esc(work / f'{n:02d}.{k}.txt')}'"  # noqa: E731
@@ -205,7 +207,7 @@ def _section(n, sec, total, work, brand, intro_title):
     if intro_title:
         a = "min(1,t/0.4)"
         f += ["drawbox=x=0:y=0:w=iw:h=ih:color=black@0.55:t=fill:enable='lt(t,3.6)'",
-              f"drawtext=text='GTA 6':fontfile='{IMPACT}':fontsize=210:fontcolor=white:alpha='{a}'"
+              f"drawtext={tf('game')}:fontfile='{IMPACT}':fontsize=210:fontcolor=white:alpha='{a}'"
               f":borderw=10:bordercolor=black:x=(w-tw)/2:y='h/2-330+40*(1-{a})':enable='lt(t,3.6)'",
               f"drawtext={tf('title')}:fontfile='{IMPACT}':fontsize=120:fontcolor={YELLOW}:alpha='{a}'"
               f":borderw=8:bordercolor=black:x=(w-tw)/2:y='h/2-60+40*(1-{a})':enable='lt(t,3.6)'"]
@@ -280,7 +282,7 @@ def build(script_path):
         t = d_in
     for n, sec in enumerate(s["sections"], 1):
         print(f"  [{n}/{len(s['sections'])}] {sec['heading']}")
-        out, dur = _section(n, sec, len(s["sections"]), work, brand, s["title"] if n == 1 else None)
+        out, dur = _section(n, sec, len(s["sections"]), work, brand, s["title"] if n == 1 else None, s.get("game", ""))
         parts.append(out)
         chapters.append(f"{comp._ts(t)} {sec['heading']}")
         t += dur
@@ -315,7 +317,7 @@ def build(script_path):
     spans = [(config.WORKSPACE / v / "source.mp4", a, b) for sec in s["sections"] for v, a, b in sec["broll"]][:8]
     thumbs = thumbnail.make(spans, work / "thumb.jpg", **s.get("thumb", {}))
     info = {"file": str(final), "thumbs": thumbs, "thumb": thumbs[0], "status": "review", "title": s["title"],
-            "tags": s.get("tags", []),
+            "tags": s.get("tags", []), "playlist": s.get("playlist", ""),
             "description": s.get("description", "") + "\n\nChapters:\n" + "\n".join(chapters)
             + "\n\nFootage and reporting credit:\n" + "\n".join(f"{m['channel']}: {m['url']}" for m in metas)}
     (work / "info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")

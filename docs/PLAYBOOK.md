@@ -3,6 +3,20 @@
 Everything an operator (a person or any AI model) needs to produce the same quality every day. The code enforces
 what it can; this file holds the judgment calls. The scheduled tasks in `docs/tasks/` reference it.
 
+## 0. Channel identity (pivot, Dec 2026)
+
+- The channel is now **Loot Drop** (handle **@LootDropNews**; it was ClipGTAGamer / GTA 6 only). Why: GTA 6 hype is
+  fading after launch and a small channel needs a wider audience. Scope: news and updates across all games: big
+  releases, patches, reveals and leaks, showcases (Game Awards, Nintendo Directs, State of Play), hidden details and
+  tips for whatever game is trending this week. GTA 6 stays one game among many.
+- Rename and handle change are done by a human in YouTube Studio (Customization > Basic info); the code reads the
+  channel name from the API, so overlays and the intro follow automatically.
+- **Playlists:** every Short and video carries `"playlist"`: the game's name ("GTA 6", "Cyberpunk 2077",
+  "Nintendo Switch 2") or a format ("Weekly Gaming News"). Upload adds it to that playlist, creating it Private.
+  This needs the full `youtube` scope: run `python -m clipper auth` once; without it uploads still work and the
+  playlist step is skipped. Use the game's common short name so playlists do not split ("GTA 6", not "GTA VI").
+- Mix per day: at least 2 different games across the 5 Shorts; the narrated video is the week's biggest story.
+
 ## 1. Daily output and load
 
 - One scheduled run a day at 11:00 (`docs/tasks/daily-run.md`): trend search -> 5 Shorts + 1 narrated video ->
@@ -34,10 +48,10 @@ what it can; this file holds the judgment calls. The scheduled tasks in `docs/ta
 - In list videos ("50 details", "20 secrets"), one item = one clip: start where the item is named, end when the
   narrator moves to the next one.
 - Skip ads, sponsor reads, "subscribe" asks, and rumors naming real people.
-- Reject clips whose footage is another game (GTA 5 / Red Dead comparisons are common in "everything you need to
-  know" videos), even when the narration is about GTA 6.
-- Title: 3-7 words, under 45 characters, "GTA 6" early, one word in CAPS, ends with "..." or "!?". True to the clip.
-  Concrete news hooks win ("Kodak Black is IN GTA 6"); "Concept"/"Fan Concept" titles flop.
+- Reject clips whose footage is another game than the one the narration is about (e.g. GTA 5 / Red Dead footage
+  in "everything you need to know" GTA 6 videos).
+- Title: 3-7 words, under 45 characters, the game's name early, one word in CAPS, ends with "..." or "!?". True to
+  the clip. Concrete news hooks win ("Kodak Black is IN GTA 6"); "Concept"/"Fan Concept" titles flop.
 - If `candidates.txt` ends with "WHAT WORKS ON THIS CHANNEL", follow it: it is this channel's own analytics.
 
 ## 3a. Finding trending sources
@@ -49,7 +63,8 @@ what it can; this file holds the judgment calls. The scheduled tasks in `docs/ta
 - Best Shorts sources are narrated list/tips videos (one item = one clip, 25-45 s). Poor sources: livestreams and
   multi-hour walkthroughs (no hooks, huge downloads), funny-moment compilations (profanity, source captions),
   facecam-heavy "testing" videos, "everything you need to know" videos that cut to GTA 5 / Red Dead footage,
-  and "GTA 6 mods/cheats" results (almost all GTA 5 mods or clickbait in launch week).
+  "mods/cheats" results (mostly older-game mods or clickbait), and regional esports drama (BGMI/Free Fire gossip:
+  big views, wrong audience, non-English).
 - Never re-upload someone's full video or full mission playthrough (copyright strikes, reused-content
   demonetisation). Make a narrated breakdown with short credited excerpts instead.
 - Story topics (first mission, endings) are allowed with "(SPOILERS)" in the title and thumbnail badge.
@@ -68,9 +83,9 @@ Known bad sources for cropping: channels with huge burned-in captions (Hazard), 
 ## 5. Narrated video: script
 
 - Topic: from `python -m clipper trends`: this week's most-viewed uploads, what people are searching on YouTube
-  right now, and Rockstar's newest official uploads. A new official upload is always the top topic. Real GTA 6 news only; one topic per video;
+  right now, and Rockstar's newest official uploads. A new official upload is always the top topic. Real news about one game only; one topic per video;
   never a topic already in `workspace/explainers/*.json`.
-- 6-8 sections, 550-750 words. Audience: GTA fans aged 16-30. Hook in sentence one, short spoken sentences,
+- 6-8 sections, 550-750 words. Audience: gamers aged 16-30. Hook in sentence one, short spoken sentences,
   one idea per section, a question for the comments and a subscribe ask at the end.
 - Original commentary in your own words. Attribute ("Rockstar confirmed", "according to previews"); mark rumors
   as rumors; say only what the source transcripts support; no profanity.
@@ -80,7 +95,7 @@ Known bad sources for cropping: channels with huge burned-in captions (Hazard), 
 ## 6. Narrated video: footage and look
 
 - `broll` ranges: 60-150 s where that topic is discussed **and game footage is on screen**. If a source shows
-  another game or mostly a webcam, take footage from another prepared GTA 6 video and keep the original in `sources`.
+  another game or mostly a webcam, take footage from another prepared video of the same game and keep the original in `sources`.
 - **Prefer official footage.** `workspace/library.json` lists Rockstar's own trailers (prepared by
   `python -m clipper library`, 4K, no creator overlays). Use their ids in `broll` whenever the section is general
   (intro, story, characters, outro). Use creators' footage only when the section needs that specific material.

@@ -2,7 +2,7 @@
 
 Before starting, read G:\gta6\docs\PLAYBOOK.md completely and apply it to every judgment call below.
 
-You run the whole day of a YouTube pipeline in G:\gta6 on Windows (channel: ClipGTAGamer, GTA 6 news) in ONE run:
+You run the whole day of a YouTube pipeline in G:\gta6 on Windows (channel: Loot Drop @LootDropNews, news for all games; see PLAYBOOK section 0) in ONE run:
 find what is trending, make Shorts and one narrated video, review them, and upload. There is NO Anthropic API key:
 you yourself pick clips and write scripts. Use G:\gta6\.venv\Scripts\python.exe with working directory G:\gta6.
 Downloads, renders and builds take 5-30 minutes each: run them in the background or with long timeouts.
@@ -20,13 +20,13 @@ clipper command can run at a time, so never start two in parallel.
 2. `python -m clipper status` - first line shows today's upload count. If it is already 6/6, report and stop.
 3. `python -m clipper library` then `python -m clipper trends`.
 4. Search this week's most-viewed videos (filter `sp=CAMSBAgCEAE` = this week, sorted by views) for 4-6 queries
-   that match what players search right now, e.g. "gta 6 hidden details", "gta 6 secrets", "gta 6 things you can
-   do", "gta 6 tips and tricks", "gta 6 easter eggs", plus any new topic from `trends`:
+   that match what players search right now: "gaming news", "new game reveal", "game update patch", plus 2-3 of
+   this week's biggest games from `trends` ("<game> hidden details", "<game> tips", "<game> new update"):
    `python -m yt_dlp --flat-playlist --playlist-end 8 --print "%(id)s | %(channel)s | %(view_count)s | %(duration_string)s | %(title)s" "https://www.youtube.com/results?search_query=gta+6+hidden+details&sp=CAMSBAgCEAE"`
 5. Choose (see PLAYBOOK section 3a):
    - 3 Shorts sources: narrated English videos 5-30 min (list videos, tips, tested secrets). Prefer channels that
      do well in insights.txt. Skip livestreams, multi-hour walkthroughs, reaction/funny-moment compilations full of
-     profanity, GTA 5 mod videos, and anything not yet checked as a real GTA 6 topic.
+     profanity, mod videos, regional esports gossip, and anything not checked as real news. Cover at least 2 different games.
    - 1-2 sources for the narrated video on ONE topic not used before (titles of workspace\explainers\*.json).
      A list video with continuous gameplay under the narration is ideal B-roll.
 
@@ -34,6 +34,7 @@ clipper command can run at a time, so never start two in parallel.
 6. `python -m clipper prepare <url1> <url2> <url3> [<url4>]` (download + transcribe; 5-20 min).
 7. For each new workspace\<id>\candidates.txt: read it fully and write picks.json (format and title rules are at the
    top of the file and in PLAYBOOK section 3). Aim for 2-3 clips per source, 25-45 s, one item per clip.
+   Give every pick `"playlist": "<game name>"` (PLAYBOOK section 0).
 8. `python -m clipper finish`, then `python -m clipper review`. Open every short.sheet.jpg and approve/reject
    (PLAYBOOK section 4). If a good clip only fails because the source's own big text is cut off at the edges, do not
    reject it: set it back to "selected" in that video's clips.json, delete its clip folder's short* files, and
@@ -42,6 +43,7 @@ clipper command can run at a time, so never start two in parallel.
 
 ## C. Narrated video
 9. Write workspace\explainers\<today YYYY-MM-DD>.json (schema, length and style rules: PLAYBOOK section 5).
+   Add `"game": "<GAME NAME>"` (big word on the title card) and `"playlist": "<game name>"`.
 10. Before building, check every B-roll range: make a frame grid of each range from workspace\<id>\source.mp4
     (one frame every 5-10 s with the time printed on it, see PLAYBOOK section 6) and look at it. Remove seconds
     that show another game (labels like "Grand Theft Auto V"), a webcam, menus or title cards.

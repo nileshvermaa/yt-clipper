@@ -1,5 +1,7 @@
 # yt-clipper: notes for AI assistants
 
+- Channel: Loot Drop (@LootDropNews), gaming news for all games (was ClipGTAGamer / GTA 6). See PLAYBOOK section 0.
+
 - Read `docs/PLAYBOOK.md` before picking clips, writing scripts, reviewing or changing the pipeline.
 - The scheduled run (11:00 daily) follows `docs/tasks/daily-run.md`; `weekly-compilation.md` is manual.
 - Always use `.venv\Scripts\python.exe -m clipper ...` from `G:\gta6`. In PowerShell refresh PATH first:

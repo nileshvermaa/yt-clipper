@@ -151,7 +151,7 @@ def latest_videos(channel_url, limit=5):
     return out[:limit]
 
 
-def trends(query="GTA 6", n=40, top=12):
+def trends(query="gaming news", n=40, top=12):
     """This week's uploads for a search, most-viewed first = what is trending right now."""
     from urllib.parse import quote_plus
     # sp=CAMSBAgDEAE: YouTube's own filter "uploaded this week, videos only, sorted by view count"
@@ -207,7 +207,7 @@ def build_library():
     return lib
 
 
-def suggestions(query="gta 6 "):
+def suggestions(query="gaming news "):
     """What people are typing into YouTube search right now (public autocomplete endpoint)."""
     import urllib.parse
     import urllib.request

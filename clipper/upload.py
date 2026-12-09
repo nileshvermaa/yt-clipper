@@ -6,7 +6,8 @@ import time
 
 from . import config
 
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
+FULL = "https://www.googleapis.com/auth/youtube"  # playlists; re-run `clipper auth` once to grant it
+SCOPES = ["https://www.googleapis.com/auth/youtube.upload", FULL,
           "https://www.googleapis.com/auth/youtube.readonly",       # video stats for the feedback loop
           "https://www.googleapis.com/auth/yt-analytics.readonly"]  # retention for the feedback loop
 
@@ -115,7 +116,29 @@ def upload(file_path, meta, clip, publish_at=None, shorts=True):
     s["uploads"][day] = s["uploads"].get(day, 0) + 1
     s["last_upload"] = dt.datetime.utcnow().isoformat()
     save_state(s)
+    if clip.get("playlist"):
+        try:
+            add_to_playlist(resp["id"], clip["playlist"])
+        except Exception as e:  # a playlist problem must never lose an upload
+            print(f"    playlist skipped: {e}")
     return resp["id"]
+
+
+def add_to_playlist(video_id, name):
+    """Add the video to the channel playlist titled `name`, creating it (Private) if missing."""
+    if not granted(FULL):
+        print(f"    playlist '{name}' skipped: run `python -m clipper auth` once to allow playlists")
+        return None
+    yt = _service()
+    lists = yt.playlists().list(part="snippet", mine=True, maxResults=50).execute().get("items", [])
+    pl = next((p["id"] for p in lists if p["snippet"]["title"].lower() == name.lower()), None)
+    if not pl:
+        pl = yt.playlists().insert(part="snippet,status", body={
+            "snippet": {"title": name}, "status": {"privacyStatus": "private"}}).execute()["id"]
+    yt.playlistItems().insert(part="snippet", body={"snippet": {
+        "playlistId": pl, "resourceId": {"kind": "youtube#video", "videoId": video_id}}}).execute()
+    print(f"    added to playlist '{name}'")
+    return pl
 
 
 def set_thumbnail(video_id, image_path):

@@ -113,10 +113,10 @@ def build(days=7):
     review.sheet(final, OUT / f"{name}.sheet.jpg")
     thumbs = thumbnail.make([(m["source"], c["start"], c["end"]) for _, m, c in chosen[:6]], OUT / f"{name}.thumb.jpg")
     info = {"file": str(final), "thumbs": thumbs, "thumb": thumbs[0], "status": "review", "used": [k for k, _, _ in chosen],
-            "title": f"GTA 6 - ALL New Info This Week ({dt.date.today():%b. %d})",
-            "description": "The biggest GTA 6 news, leaks and details from this week, from the creators below.\n\n"
+            "title": f"Gaming News - Biggest Stories This Week ({dt.date.today():%b. %d})",
+            "description": "The biggest gaming news, leaks and reveals from this week, from the creators below.\n\n"
                            "Chapters:\n" + "\n".join(chapters),
-            "tags": ["GTA 6", "GTA VI", "GTA 6 news", "GTA 6 this week", "Rockstar", "Vice City"]}
+            "tags": ["gaming news", "game news this week", "new games", "video games", "gaming"], "playlist": "Weekly Gaming News"}
     (OUT / f"{name}.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
     return OUT / f"{name}.json", info, t
 

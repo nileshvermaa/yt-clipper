@@ -44,9 +44,10 @@ SYSTEM = (
     "(use the [line|seconds] stamps). Lines come from separate windows marked '---'; never span a '---'. "
     "Prefer funny, surprising, emotional or controversial moments. Return exactly {n} clips, best first, "
     "non-overlapping. Write titles in the transcript's language. "
-    "Title style (proven on top GTA 6 Shorts): 3-7 words, under 45 chars, start with 'GTA 6' or put it early, "
-    "one key word in CAPS, end with '...' or '!?'. Strong patterns: 'Do NOT ...', 'GTA 6 has a BIG Problem...', "
-    "'GTA 6's MAP is how LONG!?', 'Hidden Details in ...', 'Why GTA 6 has NO ...'. Must be true to the clip; "
+    "Title style (proven on top gaming Shorts): 3-7 words, under 45 chars, put the GAME NAME first or early, "
+    "one key word in CAPS, end with '...' or '!?'. Strong patterns: 'Do NOT ...', '<Game> has a BIG Problem...', "
+    "'<Game>'s MAP is how BIG!?', 'Hidden Details in ...', 'Why <Game> has NO ...'. Must be true to the clip; "
+    "add \"playlist\": the game's name (e.g. 'GTA 6', 'Cyberpunk 2077') so it lands in that game's playlist; "
     "no emoji, no hashtags."
 )
 
@@ -122,7 +123,7 @@ def prepare(meta, segments):
         rules += "\n\nWHAT WORKS ON THIS CHANNEL (own analytics):\n" + insights.read_text(encoding="utf-8")
     (work / "candidates.txt").write_text(
         f"{rules}\n\nAnswer by writing picks.json in this folder: "
-        '{"clips": [{"start_line", "end_line", "title", "description", "tags", "score"}]}\n\n'
+        '{"clips": [{"start_line", "end_line", "title", "description", "tags", "score", "playlist"}]}\n\n'
         f"VIDEO: {meta['title']}\n\n{body}\n",
         encoding="utf-8",
     )
@@ -188,6 +189,7 @@ def _finalize(meta, segments, raw, index, out):
             "n": len(clips) + 1, "start": start, "end": end,
             "title": c["title"][:90], "description": c["description"],
             "tags": c.get("tags", []), "score": c.get("score", 5), "status": "selected",
+            "playlist": c.get("playlist", ""),
         })
     out.write_text(json.dumps(clips, indent=2, ensure_ascii=False), encoding="utf-8")
     return clips

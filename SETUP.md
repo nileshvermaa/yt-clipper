@@ -213,7 +213,7 @@ Script format (Claude writes it in the app from the source transcripts; narratio
 
 | When | Task | What |
 |---|---|---|
-| 11:00 daily | GTA 6 daily run | trend search -> 5 Shorts + 1 narrated video, reviewed -> uploads all 6 (Private). Steps: `docs/tasks/daily-run.md` |
+| 11:00 daily | Gaming news daily run | trend search -> 5 Shorts + 1 narrated video, reviewed -> uploads all 6 (Private). Steps: `docs/tasks/daily-run.md` |
 | manual | weekly compilation | `docs/tasks/weekly-compilation.md` when quota is free |
 
 Quality rules now built in:

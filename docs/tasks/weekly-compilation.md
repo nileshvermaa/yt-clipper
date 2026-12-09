@@ -10,8 +10,8 @@ $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Env
 Steps:
 1. Run: .venv\Scripts\python.exe -m clipper compile
    It builds workspace\compilations\<today YYYY-MM-DD>.mp4 (about 10 min, 16:9) from the best approved/uploaded clips of the last 7 days, plus a 6-frame contact sheet <date>.sheet.jpg and <date>.json. If it says there are not enough fresh clips, report that and stop.
-2. Open the contact sheet image and judge it. Approve only if every frame shows real GTA 6 footage or graphics, the "title | Credit: creator" bar is visible top-left, and there are no black, empty or broken frames. Also read <date>.json and check the title and chapter list look sensible. When unsure, do NOT approve; report why.
-3. Open the three candidate thumbnails workspace\compilations\<date>.thumb.1.jpg, .thumb.2.jpg, .thumb.3.jpg. Choose N = the one whose background is real GTA 6 game footage (a character, car or city scene). Avoid photos of real people, tweets/screenshots or text-heavy images. If all three are poor, still pick the least bad and say so in the report.
+2. Open the contact sheet image and judge it. Approve only if every frame shows real game footage or graphics, the "title | Credit: creator" bar is visible top-left, and there are no black, empty or broken frames. Also read <date>.json and check the title and chapter list look sensible. When unsure, do NOT approve; report why.
+3. Open the three candidate thumbnails workspace\compilations\<date>.thumb.1.jpg, .thumb.2.jpg, .thumb.3.jpg. Choose N = the one whose background is real game footage (a character, car or city scene). Avoid photos of real people, tweets/screenshots or text-heavy images. If all three are poor, still pick the least bad and say so in the report.
    If good, run: .venv\Scripts\python.exe -m clipper compile --approve <date> --pick N
    then: .venv\Scripts\python.exe -m clipper compile --upload
    It uploads as Private and counts toward the daily limit of 6. If it fails with "Daily upload limit reached", report that; the next run of this task (or the user) can upload it later with "compile --upload".
