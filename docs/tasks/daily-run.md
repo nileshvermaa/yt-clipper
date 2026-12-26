@@ -42,8 +42,6 @@ clipper command can run at a time, so never start two in parallel.
    You need at least 3 approved clips from today's sources; if short, pick more moments or one more source.
 
 ## C. Narrated video and own-voice Shorts
-8a. Optional, at most 10 minutes: one Gemini video for new mascot reactions (PLAYBOOK section 6a). Skip it if the
-    browser or the page is not available; never let it delay the uploads.
 9. Write workspace\explainers\<today YYYY-MM-DD>.json (schema, length and style rules: PLAYBOOK section 5).
    Add `"game": "<GAME NAME>"` (big word on the title card) and `"playlist": "<game name>"`.
 10. Before building, check every B-roll range: make a frame grid of each range from workspace\<id>\source.mp4

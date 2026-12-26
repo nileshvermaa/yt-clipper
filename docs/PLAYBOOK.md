@@ -150,11 +150,11 @@ long videos had 0-14 views each, Shorts averaged about 1,000), and YouTube can d
 - Extra videos on a day that already has `<today>.json`: use another file name (`hidden-details.json`); never
   overwrite the dated script, the daily run uses it.
 
-## 6a. AI clips: Fufu the mascot (one Gemini video a day)
+## 6a. AI clips: Fufu the mascot
 
-- Where: Claude for Chrome, the profile whose Gemini shows a **Videos** page without a lock (free accounts have it
-  locked; ChatGPT, Plus included, makes images only). Select that browser again before every action: the selection
-  drifts to another profile, and then the tab "is not in the group". If no such profile is connected, skip the step.
+- **Do not generate clips in the daily run, and never use the owner's work Gemini account** (owner's decision,
+  26 Dec 2026). Use the moods already in `assets/brand/fufu/`: shock, point, facepalm, hype.
+- New moods only when the owner supplies a clip or names a personal account to use. How the first four were made:
 - One generation = 10 s = four reactions. Attach `assets/brand/chatgpt/logo_800.png` and prompt:
   "Animate this exact yellow furry mascot with the red and black gaming headset as a 2D cartoon character, same thick
   black outlines and flat cel shading. No logo, no text. Background: perfectly flat pure chroma key green (#00FF00), no
@@ -164,7 +164,7 @@ long videos had 0-14 views each, Shorts averaged about 1,000), and YouTube can d
 - Click "Download video" (lands in Downloads), make a frame grid with times, cut each reaction, name it by mood:
   `ffmpeg -ss A -to B -i raw.mp4 -an -vf "crop=760:720:200:0" -c:v h264_nvenc -cq 14 -pix_fmt yuv420p assets/brand/fufu/<mood>.mp4`
   (the crop is where he stands; keep 1-2.2 s each). Do not add `despill`: it turns yellow into orange.
-- Have: shock, point, facepalm, hype. Next: talk, think, laugh, angry; then scared, money, sleepy, salute; then
+- Useful next moods: talk, think, laugh, angry; then scared, money, sleepy, salute; then
   variants of the most used. Files are not committed (`*.mp4`).
 - Never generate real people, or fake gameplay presented as real. Descriptions say voice and mascot are AI-made.
 

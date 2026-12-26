@@ -47,7 +47,7 @@ def _channel_name():
 BRAND = config.ROOT / "assets" / "brand"
 # (source file, start s, length s): Fufu Gamer art from ChatGPT, animated by ffmpeg (name is part of the art)
 BRAND_CUTS = {"outro": ("outro_fufu.mp4", 0, 6)}  # no intro: a logo before the hook loses viewers
-FUFU = BRAND / "fufu"  # mascot reactions on green screen, one file per mood (made with Gemini, PLAYBOOK 6a)
+FUFU = BRAND / "fufu"  # mascot reactions on green screen, one file per mood (PLAYBOOK 6a)
 
 
 def _brand(kind):
