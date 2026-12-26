@@ -1,6 +1,7 @@
 """Stage 1: download source video + "Most Replayed" heatmap with yt-dlp."""
 import json
 import re
+import time
 
 import yt_dlp
 
@@ -110,10 +111,10 @@ def _extract_streams(meta, h):
 
         def best(ok):
             c = [f for f in formats if f.get("vcodec") not in (None, "none") and f.get("height")
-                 and f["height"] <= h and f.get("url") and ok(f["vcodec"])]
+                 and 1080 <= f["height"] <= h and f.get("url") and ok(f["vcodec"])]
             return max(c, key=lambda f: (f["height"], f.get("fps") or 0, f.get("tbr") or 0), default=None)
 
-        # 8-bit SDR only: vp09.00 / av01 "...08" (the 10-bit HDR variants break the 8-bit GPU chains)
+        # never below the 1080p file on disk (some videos offer VP9 only at 360p); 8-bit SDR only: vp09.00 / av01 "...08" (the 10-bit HDR variants break the 8-bit GPU chains)
         for name, v in (("vp09", best(lambda c: c.startswith("vp09.00"))),
                         ("av01", best(lambda c: c.startswith("av01") and c.rsplit(".", 1)[-1] == "08"))):
             if v:
@@ -170,13 +171,20 @@ def fetch_range(video_id, start, end):
     out = config.WORKSPACE / video_id / f"hq_{int(start)}_{int(end)}.mp4"
     if out.exists():
         return out
-    fmt = "bv*[height<=2160][vcodec^=vp09.00]+ba/bv*[height<=2160][vcodec^=avc1]+ba/bv*[height<=2160]+ba/b"
+    # resolution first, codec second: some videos offer VP9 only at 360p next to 1080p H.264
+    fmt = "bv*[height<=2160][vcodec!^=av01][vcodec!^=vp09.02][vcodec!^=vp9.2]+ba/bv*[height<=2160]+ba/b"
     opts = _base_opts() | {"format": fmt, "outtmpl": str(out.with_suffix("")) + ".%(ext)s",
                            "merge_output_format": "mp4",
                            "download_ranges": yt_dlp.utils.download_range_func(None, [(start, end)])}
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        ydl.download([f"https://www.youtube.com/watch?v={video_id}"])
-    return out
+    for attempt in range(3):  # YouTube refuses some links with a passing 403; a new lookup gets a new link
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                ydl.download([f"https://www.youtube.com/watch?v={video_id}"])
+            return out
+        except yt_dlp.utils.DownloadError:
+            if attempt == 2:
+                raise
+            time.sleep(3)
 
 
 OFFICIAL = "https://www.youtube.com/@RockstarGames/videos"

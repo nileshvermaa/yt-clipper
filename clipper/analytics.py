@@ -2,12 +2,13 @@
 import datetime as dt
 import json
 from collections import defaultdict
-from statistics import mean
+from statistics import mean, median
 
 from . import config, upload
 
 INSIGHTS = config.WORKSPACE / "insights.txt"
 MIN_AGE_DAYS = 2   # analytics lag ~2 days and Shorts need time to get distributed
+OWN = "Fufu Gamer (own voice)"  # narrated by us, as opposed to clips of other channels
 MIN_SAMPLES = 8    # below this the averages are noise
 ANALYTICS_SCOPE = "https://www.googleapis.com/auth/yt-analytics.readonly"
 
@@ -35,6 +36,14 @@ def _uploaded():
                 j.write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
             items.append((info["youtube_id"], save, info, {"title": info["title"], "channel": "compilation",
                                                            "dur": 0, "kind": "long"}))
+    for j in (config.WORKSPACE / "explainers").glob("*/info.json"):
+        info = json.loads(j.read_text(encoding="utf-8"))
+        if info.get("youtube_id"):
+            def save(j=j, info=info):
+                j.write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
+            items.append((info["youtube_id"], save, info, {
+                "title": info["title"], "channel": OWN, "dur": info.get("dur", 0),
+                "kind": "short" if info.get("format") == "short" else "long"}))
     return items
 
 
@@ -78,6 +87,7 @@ def fetch():
 
 def summarize(rows):
     """rows: dicts with title, channel, dur, kind, views, retention_pct (optional). Returns text or None."""
+    longs = [r for r in rows if r["kind"] == "long"]
     rows = [r for r in rows if r["kind"] == "short"]
     if len(rows) < MIN_SAMPLES:
         return None
@@ -100,6 +110,13 @@ def summarize(rows):
             parts.append(f"{name}: avg {mean(r['views'] for r in rs):,.0f} views"
                          + (f", {mean(ret):.0f}% watched" if ret else ""))
     lines.append("By length: " + "; ".join(parts))
+    own = [r["views"] for r in rows if r["channel"] == OWN]
+    if own:
+        rest = [r["views"] for r in rows if r["channel"] != OWN]
+        lines.append(f"Our own narrated Shorts: {len(own)}, median {median(own):,.0f} views"
+                     + (f"; clipped Shorts: median {median(rest):,.0f}" if rest else ""))
+    if longs:
+        lines.append(f"Long videos: {len(longs)}, median {median(r['views'] for r in longs):,.0f} views")
     top = sorted(rows, key=lambda r: -r["views"])
     lines.append("Titles that worked: " + " | ".join(f"{r['title']} ({r['views']:,})" for r in top[:5]))
     lines.append("Titles that flopped: " + " | ".join(f"{r['title']} ({r['views']:,})" for r in top[-3:]))

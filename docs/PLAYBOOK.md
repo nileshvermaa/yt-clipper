@@ -10,7 +10,7 @@ what it can; this file holds the judgment calls. The scheduled tasks in `docs/ta
   releases, patches, reveals and leaks, showcases (Game Awards, Nintendo Directs, State of Play), hidden details and
   tips for whatever game is trending this week. GTA 6 stays one game among many.
 - Rename and handle change are done by a human in YouTube Studio (Customization > Basic info); the code reads the
-  channel name from the API, so overlays and the intro follow automatically.
+  channel name from the API, so overlays follow automatically.
 - **Playlists:** every Short and video carries `"playlist"`: the game's name ("GTA 6", "Cyberpunk 2077",
   "Nintendo Switch 2") or a format ("Weekly Gaming News"). Upload adds it to that playlist, creating it Private.
   This needs the full `youtube` scope: run `python -m clipper auth` once; without it uploads still work and the
@@ -29,13 +29,13 @@ what it can; this file holds the judgment calls. The scheduled tasks in `docs/ta
 
 ## 1. Daily output and load
 
-- One scheduled run a day at 11:00 (`docs/tasks/daily-run.md`): trend search -> 5 Shorts + 1 narrated video ->
+- One scheduled run a day at 11:00 (`docs/tasks/daily-run.md`): trend search -> 3 clipped Shorts + 2 own-voice Shorts + 1 narrated video ->
   review -> upload. YouTube quota allows 6 uploads/day; the quota day follows Pacific time, so `status` can show
   yesterday's date in the morning in India. The weekly compilation is manual now (`docs/tasks/weekly-compilation.md`).
 - Only one clipper command runs at a time (file lock). Do not start manual runs while the 11:00 run is working:
   a blocked `explain` simply exits and that day's video is lost.
 - `PREPARE_MAX_VIDEOS=2` new downloads per run, `CPU_THREADS=3`, decode/scale/encode on the GPU. One run at a time
-  (file lock). `MAX_UPLOADS_PER_RUN` is 4 in `.env`; the daily run overrides it to 5 for one command. Never raise the others to "catch up"; the backlog of approved clips is the buffer.
+  (file lock). `MAX_UPLOADS_PER_RUN` is 4 in `.env`; the daily run sets it to 3 for one command, own-voice Shorts go through `explain --upload`. Never raise the others to "catch up"; the backlog of approved clips is the buffer.
 - Everything uploads **Private**. A human makes videos public. `upload-pending` takes the newest downloads first,
   so fresh news goes out before the older backlog.
 
@@ -45,6 +45,7 @@ what it can; this file holds the judgment calls. The scheduled tasks in `docs/ta
 |---|---|---|
 | Never render from `workspace/<id>/source.mp4` | it is a 1.3-2.9 Mbps analysis copy | `download.fetch_range` / `stream_inputs` fetch the best 8-bit stream (up to 4K) for just the needed seconds |
 | No 9:16 crop from sources under 1440p | a 608 px crop upscaled to 1080 is soft | `MIN_CROP_HEIGHT`; such clips use the full-frame layout |
+| Resolution first, codec second | until 26 Dec 2026 the downloader preferred VP9 at any size, so videos that offer VP9 only at 360p gave 360p footage although 1080p H.264 existed | `fetch_range` format string; `stream_inputs` ignores anything under 1080p |
 | Long-form renders at 2560x1440 | YouTube gives 1440p uploads its better encoder | `compile.W, H` |
 | Judge quality after YouTube finishes HD processing | fresh uploads play at 360p for up to an hour | wait before judging |
 
@@ -95,12 +96,34 @@ Known bad sources for cropping: channels with huge burned-in captions (Hazard), 
 - Topic: from `python -m clipper trends`: this week's most-viewed uploads, what people are searching on YouTube
   right now, and Rockstar's newest official uploads. A new official upload is always the top topic. Real news about one game only; one topic per video;
   never a topic already in `workspace/explainers/*.json`.
-- 6-8 sections, 550-750 words. Audience: gamers aged 16-30. Hook in sentence one, short spoken sentences,
-  one idea per section, a question for the comments and a subscribe ask at the end.
+- **Commentary, not narration.** A list of facts read aloud is what made the channel feel stale. Every script has one
+  open question or claim, asked in section 1 and answered in the last ("Did EA throw away the best idea in years?
+  ... I say yes, because"). Each section must change the answer; if it only adds a fact, cut it.
+- 6-8 sections, 450-650 words. Audience: gamers aged 16-30. Sentence one is a punch of at most 14 words that a
+  stranger understands ("EA killed this game."), sentence two makes it worse. Never open with context or a greeting.
+- Take a side: at least three sections carry an opinion, joke, comparison or warning in the first person. Vary the
+  rhythm: a long sentence, then two words. Close sections on a tease or a sting, not on a summary.
+- End with a one-word vote ("sell or rest"), then one subscribe line with a reason. `explain` refuses filler
+  ("let's look at", "quick recap", "in this video", "tell me in the comments").
+- The visuals must not lie: if the leaked clip itself is not on screen, say "the clips show", never "this is".
+- `"react": [["shock", "exact words"], ...]` per section: Fufu pops up (with a pop sound) when those words are
+  spoken. 1-2 per section, on the emotional word, never two within 2 s. Moods = files in `assets/brand/fufu/`.
 - Original commentary in your own words. Attribute ("Rockstar confirmed", "according to previews"); mark rumors
   as rumors; say only what the source transcripts support; no profanity.
 - Spell numbers as words ("thirty frames per second"); "GTA 6" and "PS5" stay as they are. `explain` refuses
   scripts with multi-digit numbers, wrong length, or unprepared videos and says why.
+
+## 5a. Own-voice Shorts (`"format": "short"`)
+
+Our script and voice over gameplay instead of another channel's audio. Why: Shorts are where the views are (Dec 2026:
+long videos had 0-14 views each, Shorts averaged about 1,000), and YouTube can demonetise a whole channel for reused clips.
+- Same JSON as a narrated video, plus `"format": "short"` and `"hook"` (3-20 characters, on screen for the first 3.5 s);
+  exactly one section, 50-110 words (about 17-35 s). `explain` builds it, `explain --upload` uploads it as a Short.
+- Order: punch, twist, the payoff, one honest caveat, a question. 3-4 reactions.
+- B-roll: two ranges, footage at 1440p or better (centre crop). Check the first second: it is the thumbnail and the
+  scroll-stopper, so an explosion, a face or a vehicle; no half bodies, logos, menus or black.
+- `stats` prints "Our own narrated Shorts" against clipped Shorts. After about 15 of them compare the medians and
+  move the daily mix toward the winner.
 
 ## 6. Narrated video: footage and look
 
@@ -110,13 +133,14 @@ Known bad sources for cropping: channels with huge burned-in captions (Hazard), 
   `python -m clipper library`, 4K, no creator overlays). Use their ids in `broll` whenever the section is general
   (intro, story, characters, outro). Use creators' footage only when the section needs that specific material.
   A section whose footage is all unusable falls back to official footage automatically.
-- Automatic: branded intro (4.5 s, banner art zooming in) and outro (6 s, logo + SUBSCRIBE, room for end-screen cards)
-  from `assets/brand/intro_fufu.mp4` and `outro_fufu.mp4` (not committed; cached as `*.ready.mp4`). Delete the
-  `.ready.mp4` to rebuild.
-- Automatic: burned-in captions (5 words at a time, timed to the voice); quiet music bed if `assets/music/` has
-  tracks; light sharpening when footage is below 1440p; 5 s cuts; text cards, black frames and webcam faces are skipped; voice `am_michael` at speed 1.05,
-  synthesized per sentence; title card, sliding yellow headings with a red bar, channel tag top-right, footage
-  credit bottom-right, subscribe card. Do not change fonts/colours per video: consistency is the brand.
+- No intro: the video opens on the hook and the title is stamped after the first sentence (the old 4.5 s logo + 3.6 s
+  title card delayed the story by 8 s). Automatic outro (6 s, logo + SUBSCRIBE, room for end-screen cards) from
+  `assets/brand/outro_fufu.mp4` (not committed; cached as `*.ready.mp4`, delete that to rebuild).
+- Automatic: karaoke captions (4 words at a time, spoken word in yellow); quiet music bed if `assets/music/` has
+  tracks; light sharpening when footage is below 1440p; 3 s cuts that alternate between the ranges, with a slow zoom in/out; text cards, black frames and webcam faces are
+  skipped; voice `am_puck` at speed 1.12 (pitch spread 4.6 semitones against 3.0 for the old `am_michael`), a pause
+  after questions and "..."; whoosh at each section and pop on each reaction (synthesised); sliding yellow headings with a red bar, channel tag top-right, footage
+  credit top-left, subscribe card. Do not change fonts/colours per video: consistency is the brand.
 - Check ranges BEFORE building (the six-frame sheet misses most problems). One grid per range, time stamped:
   `ffmpeg -ss A -t LEN -i workspace/<id>/source.mp4 -vf "fps=1/5,scale=240:-1,drawtext=fontfile='C\:/Windows/Fonts/arialbd.ttf':text='%{eif\:t+A\:d}':fontcolor=yellow:fontsize=24,tile=10x2" -frames:v 1 grid.jpg`
   Review sites compare with older games (IGN's review showed GTA 4/5 bank heists with a "Grand Theft Auto V" label)
@@ -125,6 +149,24 @@ Known bad sources for cropping: channels with huge burned-in captions (Hazard), 
   frames -> fix the ranges and rebuild. A single glitch frame from the source's own transition is acceptable.
 - Extra videos on a day that already has `<today>.json`: use another file name (`hidden-details.json`); never
   overwrite the dated script, the daily run uses it.
+
+## 6a. AI clips: Fufu the mascot (one Gemini video a day)
+
+- Where: Claude for Chrome, the profile whose Gemini shows a **Videos** page without a lock (free accounts have it
+  locked; ChatGPT, Plus included, makes images only). Select that browser again before every action: the selection
+  drifts to another profile, and then the tab "is not in the group". If no such profile is connected, skip the step.
+- One generation = 10 s = four reactions. Attach `assets/brand/chatgpt/logo_800.png` and prompt:
+  "Animate this exact yellow furry mascot with the red and black gaming headset as a 2D cartoon character, same thick
+  black outlines and flat cel shading. No logo, no text. Background: perfectly flat pure chroma key green (#00FF00), no
+  shadows, no gradient. Locked camera, centered, waist up, margin on all sides, no controller. Four separate
+  reactions, about two seconds each, returning to a neutral pose between them: 1) ... 2) ... 3) ... 4) ... Snappy,
+  exaggerated cartoon timing. No dialogue, no music."
+- Click "Download video" (lands in Downloads), make a frame grid with times, cut each reaction, name it by mood:
+  `ffmpeg -ss A -to B -i raw.mp4 -an -vf "crop=760:720:200:0" -c:v h264_nvenc -cq 14 -pix_fmt yuv420p assets/brand/fufu/<mood>.mp4`
+  (the crop is where he stands; keep 1-2.2 s each). Do not add `despill`: it turns yellow into orange.
+- Have: shock, point, facepalm, hype. Next: talk, think, laugh, angry; then scared, money, sleepy, salute; then
+  variants of the most used. Files are not committed (`*.mp4`).
+- Never generate real people, or fake gameplay presented as real. Descriptions say voice and mascot are AI-made.
 
 ## 7. Thumbnails
 
@@ -143,6 +185,7 @@ text-heavy screenshot. Headline 2-3 words in caps. Shorts thumbnails cannot be s
 | "Sign in to confirm your age" | that video needs `secrets/cookies.txt`; it is skipped, pick another source |
 | "no music" | optional: add royalty-free tracks to `assets/music/` |
 | "hi-res B-roll failed" | YouTube throttled; the low-bitrate copy was used. Rebuild later for full quality |
+| `explain` log full of "Failed to read frame header" | shots with different codecs in one concat; fixed by normalising every range (`norm_*.mp4` cache next to the source). If it returns, delete that video's `norm_*` and `hq_*` files |
 | "thumbnail refused" | custom thumbnails not enabled: youtube.com/features |
 | "stats need read access" | run `python -m clipper auth` again |
 | Whisper crash on exit | harmless; transcript is saved, the retry picks it up |
@@ -168,6 +211,8 @@ The scheduled tasks read `docs/tasks/*.md` at run time, so the repo is the singl
 - Brand (Dec 2026): logo and banner generated with ChatGPT (free plan, images only; no video on free), originals in
   `assets/brand/chatgpt/` (`logo_800.png` = profile picture, `banner_final.png` = banner shrunk into the 1235x338
   mobile safe area over a blurred copy). The intro/outro are those images animated with ffmpeg (zoom-in, white
-  flash) over the old Gemini clips' audio. Shorts get no intro/outro (75 s limit).
+  flash) over the old Gemini clips' audio. Since 26 Dec 2026 only the outro is used.
+- Publishing (Dec 2026 data): days when 10-14 Shorts went public at once had medians of 10-444 views; days with 4-5
+  mostly had about 1,000 or more. Not proof (the games also changed), but tell the user to publish at most 5 a day and never dump a backlog.
 - Analytics so far: clips under 35 s get ~85% watched and the most views; T5G and DarkViperAU sources do best,
   Hazard and DubStepZz worst; "Concept" titles flop.

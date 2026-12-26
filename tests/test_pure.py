@@ -84,3 +84,24 @@ def test_add_to_playlist_creates_once(monkeypatch):
     assert calls[1]["status"]["privacyStatus"] == "private"
     monkeypatch.setattr(upload, "granted", lambda s: False)
     assert upload.add_to_playlist("v3", "X") is None
+
+
+def test_explainer_short_and_reactions(monkeypatch, tmp_path):
+    from clipper import explainer
+    (tmp_path / "shock.mp4").touch()
+    monkeypatch.setattr(explainer, "FUFU", tmp_path)
+    text = "EA killed this game. " + "word " * 60
+    s = {"format": "short", "title": "A fine title", "hook": "EA KILLED IT",
+         "sections": [{"text": text, "broll": [["nope", 0, 40]], "react": [["shock", "killed this"]]}]}
+    assert [b for b in explainer.validate(s) if "not prepared" not in b] == []
+    s["sections"][0] |= {"text": text + "Let's look at it.", "react": [["nomood", "not said"]]}
+    bad = " ".join(explainer.validate(s))
+    assert "filler phrase" in bad and "no mascot reaction" in bad and "not inside one sentence" in bad
+
+
+def test_explainer_when():
+    from clipper import explainer
+    cues = [(0.0, 2.0, "Hello there."), (2.0, 4.0, "Now it explodes!")]
+    assert explainer._when(cues, "Now") == 2.0
+    assert 2.0 < explainer._when(cues, "EXPLODES") < 4.0
+    assert explainer._when(cues, "missing") is None

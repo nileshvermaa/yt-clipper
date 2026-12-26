@@ -6,7 +6,7 @@ You run the whole day of a YouTube pipeline in G:\gta6 on Windows (channel: Fufu
 find what is trending, make Shorts and one narrated video, review them, and upload. There is NO Anthropic API key:
 you yourself pick clips and write scripts. Use G:\gta6\.venv\Scripts\python.exe with working directory G:\gta6.
 Downloads, renders and builds take 5-30 minutes each: run them in the background or with long timeouts.
-Goal: use the full daily quota of 6 uploads = 5 Shorts + 1 narrated video, all Private.
+Goal: use the full daily quota of 6 uploads = 3 clipped Shorts + 2 own-voice Shorts + 1 narrated video, all Private.
 
 In PowerShell, refresh PATH first so ffmpeg is found:
 $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
@@ -39,23 +39,29 @@ clipper command can run at a time, so never start two in parallel.
    (PLAYBOOK section 4). If a good clip only fails because the source's own big text is cut off at the edges, do not
    reject it: set it back to "selected" in that video's clips.json, delete its clip folder's short* files, and
    re-render with the full-frame layout: `FRAMING=blur python -m clipper finish` (PowerShell: `$env:FRAMING="blur"`).
-   You need at least 5 approved clips from today's sources; if short, pick more moments or one more source.
+   You need at least 3 approved clips from today's sources; if short, pick more moments or one more source.
 
-## C. Narrated video
+## C. Narrated video and own-voice Shorts
+8a. Optional, at most 10 minutes: one Gemini video for new mascot reactions (PLAYBOOK section 6a). Skip it if the
+    browser or the page is not available; never let it delay the uploads.
 9. Write workspace\explainers\<today YYYY-MM-DD>.json (schema, length and style rules: PLAYBOOK section 5).
    Add `"game": "<GAME NAME>"` (big word on the title card) and `"playlist": "<game name>"`.
 10. Before building, check every B-roll range: make a frame grid of each range from workspace\<id>\source.mp4
     (one frame every 5-10 s with the time printed on it, see PLAYBOOK section 6) and look at it. Remove seconds
     that show another game (labels like "Grand Theft Auto V"), a webcam, menus or title cards.
 11. `python -m clipper explain workspace\explainers\<today>.json` (10-25 min). Then look at final.sheet.jpg and a
-    few frames from final.mp4. Wrong game, faces or broken frames -> fix ranges, delete the output folder, rebuild.
+    few frames from final.mp4 (a reaction, the title stamp, the end). Wrong game, faces or broken frames -> fix ranges, delete the output folder, rebuild.
 12. Open thumb.1-3.jpg and choose N (PLAYBOOK section 7).
+
+12a. Write and build 2 own-voice Shorts (PLAYBOOK section 5a) as workspace\explainers\<today>-short1.json and
+    -short2.json: one from today's narrated topic, one on another game. Check frame 1 and every reaction.
 
 ## D. Upload (Private)
 13. (If an upload fails with `uploadLimitExceeded`, wait 10 minutes and retry, up to 2 hours: see PLAYBOOK section 8.)
-    `MAX_UPLOADS_PER_RUN=5 python -m clipper upload-pending` (PowerShell: `$env:MAX_UPLOADS_PER_RUN="5"`).
+    `MAX_UPLOADS_PER_RUN=3 python -m clipper upload-pending` (PowerShell: `$env:MAX_UPLOADS_PER_RUN="3"`).
     It uploads the newest approved clips first.
-14. `python -m clipper explain workspace\explainers\<today>.json --upload --pick N`
+14. `python -m clipper explain workspace\explainers\<today>.json --upload --pick N`, then
+    `explain ...<today>-short1.json --upload` and `-short2.json --upload`. If a build failed, fill up with clipped Shorts.
 15. `python -m clipper status` and confirm 6/6.
 
 On Sundays, if quota is left after D (it normally is not), you may also run the compilation steps from
