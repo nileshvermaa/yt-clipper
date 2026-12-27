@@ -34,7 +34,8 @@ def render(meta, segments, clip):
     def build_captions(layout):  # called once the layout is known, so captions can sit on the seam
         captions.build(segments, clip, meta["channel"], cdir / "subs.ass", cap_y=layout["cap_y"] if layout else None)
 
-    return render_segment(meta, cdir, clip["start"], clip["end"], tag=f"clip{clip['n']}", on_layout=build_captions)
+    return render_segment(meta, cdir, clip["start"], clip["end"], tag=f"clip{clip['n']}", on_layout=build_captions,
+                          cta=True)
 
 
 def _best_height(meta):
@@ -48,10 +49,11 @@ def source_fps(meta):
     return stream["fps"] if stream else _src_fps(Path(meta["source"]))
 
 
-def render_segment(meta, cdir, start, end, tag="segment", out_fps=None, on_layout=None):
+def render_segment(meta, cdir, start, end, tag="segment", out_fps=None, on_layout=None, cta=False):
     """Render [start, end] of meta's video to cdir/short.mp4, burning in cdir/subs.ass.
 
     on_layout(layout_or_None) is called once the framing is decided and must write subs.ass.
+    cta: Fufu points at the subscribe line in the last seconds (captions.CTA_SEC).
     """
     out = cdir / "short.mp4"
     local = Path(meta["source"]).resolve()
@@ -104,7 +106,7 @@ def render_segment(meta, cdir, start, end, tag="segment", out_fps=None, on_layou
         src = f"{stream['codec']} {stream['height']}p" if stream else "local 1080p"
         for attempt in range(3):  # a truncated network read is checked for and redone
             try:
-                _run(cdir, start, end, local, stream, crop_w, path, W, used, out_fps, layout, mode)
+                _run(cdir, start, end, local, stream, crop_w, path, W, used, out_fps, layout, mode, cta)
             except subprocess.CalledProcessError as e:
                 last = e
                 break
@@ -150,7 +152,7 @@ def _pl(w, h, crop=None, down=False):
     return f"libplacebo=w={w}:h={h}{c}:downscaler=lanczos:upscaler=ewa_lanczos:format=yuv420p{d}"
 
 
-def _run(cdir, start, end, local, stream, crop_w, path, W, used, out_fps, layout=None, mode="cpu"):
+def _run(cdir, start, end, local, stream, crop_w, path, W, used, out_fps, layout=None, mode="cpu", cta=False):
     gpu = mode != "cpu"
     dn = mode == "vulkan"
     t = str(config.CPU_THREADS)
@@ -230,12 +232,21 @@ def _run(cdir, start, end, local, stream, crop_w, path, W, used, out_fps, layout
         cmd += hw + net + ["-headers", stream["v_hdr"]] + seek + ["-i", stream["v"]]
         if stream["a"]:
             cmd += net + ["-headers", stream["a_hdr"]] + seek + ["-i", stream["a"]]
-            cmd += ["-map", "0:v:0", "-map", "1:a:0"]
+            audio = "1:a:0"
         else:
-            cmd += ["-map", "0:v:0", "-map", "0:a?"]
+            audio = "0:a?"
     else:
         cmd += (hw if nvenc else []) + seek + ["-i", str(local)]
-    cmd += ["-vf", vf]
+        audio = "0:a?"
+    from . import explainer
+    fufu, at = explainer.FUFU / "point.mp4", end - start - captions.CTA_SEC
+    if cta and end - start >= 15 and fufu.exists():
+        cmd += ["-itsoffset", f"{at:.2f}", "-i", str(fufu)]
+        vf = (f"[0:v]{vf}[base];[{cmd.count('-i') - 1}:v]{explainer.key(fufu, 620)},hflip[fufu];"
+              f"[base][fufu]overlay=x=0:y='H-h+h*max(0,1-(t-{at:.2f})/0.15)':eof_action=pass[out]")
+        cmd += ["-filter_complex", vf, "-map", "[out]", "-map", audio]
+    else:
+        cmd += ["-map", "0:v:0", "-map", audio, "-vf", vf]
     if nvenc:
         cmd += ["-c:v", "h264_nvenc", "-preset", "p5", "-rc", "vbr", "-cq", "20", "-b:v", "0", "-profile:v", "high"]
     else:

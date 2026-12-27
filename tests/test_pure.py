@@ -105,3 +105,12 @@ def test_explainer_when():
     assert explainer._when(cues, "Now") == 2.0
     assert 2.0 < explainer._when(cues, "EXPLODES") < 4.0
     assert explainer._when(cues, "missing") is None
+
+
+def test_captions_subscribe_line(tmp_path):
+    from clipper import captions
+    clip = {"start": 0.0, "end": 20.0, "title": "A title"}
+    captions.build([], clip, "Someone", tmp_path / "a.ass")
+    assert "0:00:17.50,0:00:20.00,Cta" in (tmp_path / "a.ass").read_text(encoding="utf-8")
+    captions.build([], clip | {"end": 10.0}, "Someone", tmp_path / "b.ass")
+    assert ",Cta,," not in (tmp_path / "b.ass").read_text(encoding="utf-8")  # too short for it

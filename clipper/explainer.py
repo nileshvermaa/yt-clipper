@@ -18,7 +18,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from . import compile as comp, config, thumbnail, transcribe
+from . import captions, compile as comp, config, thumbnail, transcribe
 
 OUT = config.WORKSPACE / "explainers"
 W, H = comp.W, comp.H
@@ -239,6 +239,11 @@ def _green(clip):
     return f"0x{r:02X}{g:02X}{b:02X}"
 
 
+def key(clip, height):
+    """ffmpeg filters that cut Fufu out of his green screen at the given height."""
+    return f"chromakey={_green(clip)}:0.13:0.05,scale=-2:{height}"
+
+
 def _section(n, sec, total, work, brand, s):
     """One rendered section. s: the script (title card on section 1, subscribe card on the last, short = vertical)."""
     short = s.get("format") == "short"
@@ -252,17 +257,19 @@ def _section(n, sec, total, work, brand, s):
                    encoding="utf-8")
     texts = {"head": sec.get("heading", "").upper(), "brand": brand.upper(), "hook": s.get("hook", "").upper(),
              "title": s["title"].upper(), "game": s.get("game", "").upper() or brand.upper(),
-             "sub": "SUBSCRIBE FOR DAILY GAMING NEWS",
+             "sub": captions.CTA.replace("\\N", "\n") if short else "SUBSCRIBE FOR DAILY GAMING NEWS",
              "credit": "Footage: " + ", ".join(sorted({json.loads((config.WORKSPACE / v / "meta.json").read_text(
                  encoding="utf-8"))["channel"] for v, _, _ in broll}))}
     for k, v in texts.items():
-        (work / f"{n:02d}.{k}.txt").write_text(v, encoding="utf-8")
+        (work / f"{n:02d}.{k}.txt").write_text(v, encoding="utf-8", newline="\n")  # drawtext draws \r as a line
     tf = lambda k: f"textfile='{_esc(work / f'{n:02d}.{k}.txt')}'"  # noqa: E731
     if short:
         f = [f"drawtext={tf('hook')}:fontfile='{IMPACT}':fontsize=108:fontcolor={YELLOW}:x=(w-tw)/2:y=330"
              f":box=1:boxcolor=black@0.8:boxborderw=26:enable='lt(t,3.5)'",
              f"drawtext={tf('credit')}:fontfile='{ARIAL}':fontsize=30:fontcolor=white@0.85:x=(w-tw)/2:y=150"
-             f":box=1:boxcolor=black@0.5:boxborderw=10"]
+             f":box=1:boxcolor=black@0.5:boxborderw=10",
+             f"drawtext={tf('sub')}:fontfile='{IMPACT}':fontsize=84:fontcolor=white:x=(w-tw)/2:y=330:text_align=C"
+             f":box=1:boxcolor={RED}:boxborderw=22:enable='gt(t,{dur - captions.CTA_SEC})'"]
     else:
         stamp = cues[0][1]  # the title lands after the opening line, not before it
         h0 = stamp + 2.0 if n == 1 else 0.2
@@ -293,7 +300,7 @@ def _section(n, sec, total, work, brand, s):
     mh = 800 if short else 640
     for i, (at, mood) in enumerate(moods, 1):  # mascot pops up from the bottom edge
         inputs += ["-itsoffset", f"{at:.2f}", "-i", str(FUFU / f"{mood}.mp4")]
-        graph.append(f"[{i + 1}:v]chromakey={_green(FUFU / f'{mood}.mp4')}:0.13:0.05,scale=-2:{mh}{',hflip' if short else ''}[m{i}]")
+        graph.append(f"[{i + 1}:v]{key(FUFU / f'{mood}.mp4', mh)}{',hflip' if short else ''}[m{i}]")
         graph.append(f"[{last}][m{i}]overlay=x={'0' if short else 'W-w-20'}"
                      f":y='H-h+h*max(0,1-(t-{at:.2f})/0.15)':eof_action=pass[v{i}]")
         last = f"v{i}"

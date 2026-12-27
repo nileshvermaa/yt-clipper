@@ -85,6 +85,18 @@ def fetch():
     return len(ids)
 
 
+def search_terms(days=60, top=20):
+    """What people typed into YouTube search before watching us: [(term, views)], most first."""
+    if not upload.granted(ANALYTICS_SCOPE):
+        return []
+    today = dt.date.today()
+    r = upload._service("youtubeAnalytics", "v2").reports().query(
+        ids="channel==MINE", startDate=(today - dt.timedelta(days=days)).isoformat(), endDate=today.isoformat(),
+        metrics="views", dimensions="insightTrafficSourceDetail", filters="insightTrafficSourceType==YT_SEARCH",
+        sort="-views", maxResults=top).execute()
+    return [(term, int(views)) for term, views in r.get("rows", [])]
+
+
 def summarize(rows):
     """rows: dicts with title, channel, dur, kind, views, retention_pct (optional). Returns text or None."""
     longs = [r for r in rows if r["kind"] == "long"]
@@ -132,6 +144,15 @@ def insights():
         if s.get("privacy") == "public" and s.get("age_days", 0) >= MIN_AGE_DAYS:
             rows.append(info | {"views": s.get("views", 0), "retention_pct": s.get("retention_pct")})
     text = summarize(rows)
+    try:
+        terms = search_terms() if text else []
+    except Exception as e:  # nice to have; never blocks the insights
+        print(f"  search terms unavailable: {str(e)[:80]}")
+        terms = []
+    if terms:
+        text += ("\nWhat viewers typed into YouTube search to find us: "
+                 + " | ".join(f"{t} ({v:,})" for t, v in terms)
+                 + "\nCover these topics again from a new angle, and put the searched words in the title.")
     if text:
         INSIGHTS.write_text(text, encoding="utf-8")
     elif INSIGHTS.exists():

@@ -1,6 +1,9 @@
 """Stage 5: word-by-word karaoke captions as an .ass subtitle file (rendered by libass)."""
 from . import config
 
+CTA = "SUBSCRIBE FOR DAILY\\NGAMING SECRETS"
+CTA_SEC = 2.5  # the last seconds of every Short: Fufu points at this line
+
 HEADER = """[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -13,6 +16,7 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Cap,{font},92,&H0000E5FF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,7,3,2,70,70,560,1
 Style: Credit,{font},44,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,3,2,0,8,60,60,110,1
 Style: Hook,{font},64,&H00FFFFFF,&H00FFFFFF,&H00000000,&HB4000000,-1,0,0,0,100,100,0,0,3,14,0,8,80,80,260,1
+Style: Cta,{font},76,&H00FFFFFF,&H00FFFFFF,&H000006E1,&H000006E1,-1,0,0,0,100,100,0,0,3,18,0,8,60,60,330,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -53,6 +57,9 @@ def build(segments, clip, channel, path, cap_y=None):
         lines.append(f"Dialogue: 1,{_ts(0)},{_ts(dur)},Credit,,0,0,0,,{_esc(config.CREDIT_TEXT.format(channel=channel))}")
     # title card for the first 3s – the "added value" + hook
     lines.append(f"Dialogue: 1,{_ts(0)},{_ts(min(3.0, dur))},Hook,,0,0,0,,{{\\fad(0,250)}}{_esc(clip['title'])}")
+
+    if dur >= 15:
+        lines.append(f"Dialogue: 1,{_ts(dur - CTA_SEC)},{_ts(dur)},Cta,,0,0,0,,{CTA}")
 
     with open(path, "w", encoding="utf-8") as f:
         f.write(HEADER.format(font=config.CAPTION_FONT) + "\n".join(lines) + "\n")

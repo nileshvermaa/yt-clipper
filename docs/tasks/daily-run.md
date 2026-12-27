@@ -17,6 +17,7 @@ clipper command can run at a time, so never start two in parallel.
 
 ## A. What is trending (10 min)
 1. `python -m clipper stats` (refreshes workspace\insights.txt; if read access is missing, note it and go on).
+   Read the "typed into YouTube search" line: at least 1 Short today answers one of those searches (PLAYBOOK section 3).
 2. `python -m clipper status` - first line shows today's upload count. If it is already 6/6, report and stop.
 3. `python -m clipper library` then `python -m clipper trends`.
 4. Search this week's most-viewed videos (filter `sp=CAMSBAgCEAE` = this week, sorted by views) for 4-6 queries

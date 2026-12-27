@@ -65,6 +65,12 @@ what it can; this file holds the judgment calls. The scheduled tasks in `docs/ta
   the clip. Concrete news hooks win ("Kodak Black is IN GTA 6"); "Concept"/"Fan Concept" titles flop.
 - If `candidates.txt` ends with "WHAT WORKS ON THIS CHANNEL", follow it: it is this channel's own analytics.
 
+- Automatic on every Short of 15 s or more: in the last 2.5 s Fufu points at "SUBSCRIBE FOR DAILY GAMING SECRETS". Why: by
+  27 Dec 2026 the channel had 218,512 views and 41 subscribers. Check subscribers gained in Studio after two weeks.
+- **Search terms:** `stats` lists what viewers typed into YouTube search to find us (about 10% of views, and they watch
+  more: 78% against 72% from the Shorts feed). Give at least 1 Short a day to one of those topics from a new angle
+  (never the same clip), with the searched words first in the title: "GTA 6 marked bills: ...".
+
 ## 3a. Finding trending sources
 
 - `trends` alone is not enough after launch: also search YouTube for this week's most-viewed videos (filter
