@@ -78,6 +78,8 @@ CRF = _env("CRF", "20")
 
 # Upload
 PRIVACY = _env("PRIVACY", "private")  # private | unlisted | public
+# US Eastern times, e.g. "12:00,16:00": each upload goes public by itself at the next free one; empty = never
+PUBLISH_SLOTS = [t.strip() for t in _env("PUBLISH_SLOTS", "").split(",") if t.strip()]
 DAILY_UPLOAD_LIMIT = int(_env("DAILY_UPLOAD_LIMIT", "6"))  # 10k quota / 1600 per upload
 REVIEW_BEFORE_UPLOAD = _env("REVIEW_BEFORE_UPLOAD", "1") == "1"  # clips wait for `approve` before uploading
 MIN_UPLOAD_GAP_MIN = int(_env("MIN_UPLOAD_GAP_MIN", "180"))  # spread uploads through the day, not in a burst

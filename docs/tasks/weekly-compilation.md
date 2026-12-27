@@ -14,7 +14,7 @@ Steps:
 3. Open the three candidate thumbnails workspace\compilations\<date>.thumb.1.jpg, .thumb.2.jpg, .thumb.3.jpg. Choose N = the one whose background is real game footage (a character, car or city scene). Avoid photos of real people, tweets/screenshots or text-heavy images. If all three are poor, still pick the least bad and say so in the report.
    If good, run: .venv\Scripts\python.exe -m clipper compile --approve <date> --pick N
    then: .venv\Scripts\python.exe -m clipper compile --upload
-   It uploads as Private and counts toward the daily limit of 6. If it fails with "Daily upload limit reached", report that; the next run of this task (or the user) can upload it later with "compile --upload".
+   It uploads as Private with the next free publish time (PLAYBOOK section 1) and counts toward the daily limit of 6. If it fails with "Daily upload limit reached", report that; the next run of this task (or the user) can upload it later with "compile --upload".
    If it prints "thumbnail refused", the channel is not phone-verified yet; mention it in the report (the video is still uploaded).
 4. Report: the compilation length, segment count, approve/reject decision with reason, which thumbnail was picked and whether it was set, and the https://youtube.com/watch?v=<id> link if uploaded.
 

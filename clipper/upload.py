@@ -3,6 +3,7 @@ import datetime as dt
 import json
 import random
 import time
+from zoneinfo import ZoneInfo
 
 from . import config
 
@@ -68,6 +69,19 @@ def minutes_since_last_upload():
     return (dt.datetime.utcnow() - dt.datetime.fromisoformat(last)).total_seconds() / 60
 
 
+def next_slot(taken, slots, now):
+    """Next free publish time (UTC, RFC 3339) from daily US Eastern `slots`, at least 20 min after `now`."""
+    et = ZoneInfo("America/New_York")
+    first = now.astimezone(et).date()
+    for day in range(60):
+        for hhmm in sorted(slots):
+            at = dt.datetime.combine(first + dt.timedelta(days=day), dt.time.fromisoformat(hhmm), et)
+            iso = at.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            if at >= now + dt.timedelta(minutes=20) and iso not in taken:
+                return iso
+    raise RuntimeError("no free publish slot in the next 60 days")
+
+
 def upload(file_path, meta, clip, publish_at=None, shorts=True):
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
@@ -76,6 +90,8 @@ def upload(file_path, meta, clip, publish_at=None, shorts=True):
     if count >= config.DAILY_UPLOAD_LIMIT:
         raise RuntimeError(f"Daily upload limit reached ({count}). Try again after quota reset.")
 
+    if publish_at is None and config.PUBLISH_SLOTS and config.PRIVACY == "private":
+        publish_at = next_slot(_state().get("scheduled", []), config.PUBLISH_SLOTS, dt.datetime.now(dt.timezone.utc))
     desc = (
         f"{clip['description']}\n\n"
         f"Full video: {meta['url']}\n"
@@ -115,7 +131,14 @@ def upload(file_path, meta, clip, publish_at=None, shorts=True):
     s = _state()
     s["uploads"][day] = s["uploads"].get(day, 0) + 1
     s["last_upload"] = dt.datetime.utcnow().isoformat()
+    if publish_at:
+        s["scheduled"] = (s.get("scheduled", []) + [publish_at])[-60:]
     save_state(s)
+    if publish_at:
+        ok = resp.get("status", {}).get("publishAt")
+        when = dt.datetime.fromisoformat(publish_at).astimezone()
+        print(f"    goes public {when:%a %d %b %H:%M} (this PC's time)" if ok else
+              "    WARNING: YouTube did not accept the publish time; the video stays Private")
     if clip.get("playlist"):
         try:
             add_to_playlist(resp["id"], clip["playlist"])

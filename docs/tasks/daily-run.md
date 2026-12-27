@@ -6,7 +6,8 @@ You run the whole day of a YouTube pipeline in G:\gta6 on Windows (channel: Fufu
 find what is trending, make Shorts and one narrated video, review them, and upload. There is NO Anthropic API key:
 you yourself pick clips and write scripts. Use G:\gta6\.venv\Scripts\python.exe with working directory G:\gta6.
 Downloads, renders and builds take 5-30 minutes each: run them in the background or with long timeouts.
-Goal: use the full daily quota of 6 uploads = 3 clipped Shorts + 2 own-voice Shorts + 1 narrated video, all Private.
+Goal: use the full daily quota of 6 uploads = 3 clipped Shorts + 2 own-voice Shorts + 1 narrated video, each
+with an automatic publish time (PLAYBOOK section 1). Nobody checks them after you: review strictly.
 
 In PowerShell, refresh PATH first so ffmpeg is found:
 $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
@@ -55,7 +56,7 @@ clipper command can run at a time, so never start two in parallel.
 12a. Write and build 2 own-voice Shorts (PLAYBOOK section 5a) as workspace\explainers\<today>-short1.json and
     -short2.json: one from today's narrated topic, one on another game. Check frame 1 and every reaction.
 
-## D. Upload (Private)
+## D. Upload (Private, goes public at its slot)
 13. (If an upload fails with `uploadLimitExceeded`, wait 10 minutes and retry, up to 2 hours: see PLAYBOOK section 8.)
     `MAX_UPLOADS_PER_RUN=3 python -m clipper upload-pending` (PowerShell: `$env:MAX_UPLOADS_PER_RUN="3"`).
     It uploads the newest approved clips first.
@@ -67,5 +68,5 @@ On Sundays, if quota is left after D (it normally is not), you may also run the 
 docs\tasks\weekly-compilation.md; otherwise skip it.
 
 Report: sources chosen and why, Shorts uploaded (https://youtube.com/shorts/<id>), rejected clips with reasons,
-the video link and thumbnail used, and any errors. Do not change code, channels.txt or settings; if something is
+the video link and thumbnail used, when each goes public, and any errors. Do not change code, channels.txt or settings; if something is
 broken, use the PLAYBOOK troubleshooting table, otherwise describe the error.

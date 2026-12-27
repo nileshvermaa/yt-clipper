@@ -36,7 +36,12 @@ what it can; this file holds the judgment calls. The scheduled tasks in `docs/ta
   a blocked `explain` simply exits and that day's video is lost.
 - `PREPARE_MAX_VIDEOS=2` new downloads per run, `CPU_THREADS=3`, decode/scale/encode on the GPU. One run at a time
   (file lock). `MAX_UPLOADS_PER_RUN` is 4 in `.env`; the daily run sets it to 3 for one command, own-voice Shorts go through `explain --upload`. Never raise the others to "catch up"; the backlog of approved clips is the buffer.
-- Everything uploads **Private**. A human makes videos public. `upload-pending` takes the newest downloads first,
+- Everything uploads **Private with a publish time**: each upload takes the next free slot of `PUBLISH_SLOTS` in `.env`
+  (12:00 to 22:00 US Eastern, every 2 h = 22:30 to 08:30 in India in winter) and YouTube makes it public then. Why: 29% of
+  views are from the US, and dumps of many Shorts did badly. **Nobody looks at a video between your review and the
+  public**, so approve only what you would defend: right game, true claims, no gossip about real people, readable text,
+  credit shown. If unsure, reject. To stop one: Studio > Content > its visibility > Private. To switch it all off: empty
+  `PUBLISH_SLOTS`. A "did not accept the publish time" warning means the video stays Private: report it. `upload-pending` takes the newest downloads first,
   so fresh news goes out before the older backlog.
 
 ## 2. Picture quality (why things looked like 360p, and the rules that fixed it)

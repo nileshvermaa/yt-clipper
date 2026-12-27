@@ -114,3 +114,16 @@ def test_captions_subscribe_line(tmp_path):
     assert "0:00:17.50,0:00:20.00,Cta" in (tmp_path / "a.ass").read_text(encoding="utf-8")
     captions.build([], clip | {"end": 10.0}, "Someone", tmp_path / "b.ass")
     assert ",Cta,," not in (tmp_path / "b.ass").read_text(encoding="utf-8")  # too short for it
+
+
+def test_next_slot():
+    import datetime as dt
+    from clipper import upload
+    slots, utc = ["12:00", "22:00"], dt.timezone.utc
+    now = dt.datetime(2026, 12, 28, 7, 0, tzinfo=utc)  # 02:00 in New York
+    a = upload.next_slot([], slots, now)
+    b = upload.next_slot([a], slots, now)
+    assert (a, b) == ("2026-12-28T17:00:00Z", "2026-12-29T03:00:00Z")
+    assert upload.next_slot([a, b], slots, now) == "2026-12-29T17:00:00Z"
+    assert upload.next_slot([], slots, dt.datetime(2026, 12, 28, 16, 50, tzinfo=utc)) == b  # under 20 min away
+    assert upload.next_slot([], ["12:00"], dt.datetime(2026, 7, 1, 7, 0, tzinfo=utc)) == "2026-07-01T16:00:00Z"  # DST
